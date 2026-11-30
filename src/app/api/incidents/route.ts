@@ -66,7 +66,15 @@ export async function POST(request: NextRequest) {
       } = await supabase.auth.getUser();
 
       if (!user) {
-        return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+        return NextResponse.json(
+          {
+            id: `demo-${crypto.randomUUID()}`,
+            analysis,
+            blind_spots: blindSpots,
+            demo: true,
+          },
+          { status: 201 },
+        );
       }
 
       const { data: profile } = await supabase

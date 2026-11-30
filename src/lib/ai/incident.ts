@@ -35,7 +35,7 @@ Do not claim a repair is safe or successful.`,
     }
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -60,7 +60,11 @@ Do not claim a repair is safe or successful.`,
       throw new Error("Gemini returned no text");
     }
 
-    return incidentAnalysisSchema.parse(JSON.parse(text));
+    try {
+      return incidentAnalysisSchema.parse(JSON.parse(text));
+    } catch (error) {
+      console.warn("Gemini incident analysis returned an invalid schema", error);
+    }
   }
 
   const text = `${input.title} ${input.description}`.toLowerCase();

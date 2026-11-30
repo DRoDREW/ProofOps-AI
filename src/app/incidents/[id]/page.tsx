@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 
 type IncidentResult = {
@@ -21,7 +21,7 @@ type IncidentResult = {
   };
 };
 
-export default function IncidentDetailPage() {
+function IncidentDetailContent() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const [result] = useState<IncidentResult | null>(() => {
@@ -79,5 +79,13 @@ export default function IncidentDetailPage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function IncidentDetailPage() {
+  return (
+    <Suspense fallback={<div className="text-sm text-slate-500">Loading incident detail...</div>}>
+      <IncidentDetailContent />
+    </Suspense>
   );
 }

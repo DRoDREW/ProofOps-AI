@@ -13,7 +13,7 @@ export async function verifyEvidence(
 
   if (apiKey) {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -41,7 +41,11 @@ visible_change, missing_evidence, requires_human_review, and recommendation.`,
       const payload = await response.json();
       const text = payload.candidates?.[0]?.content?.parts?.[0]?.text;
       if (typeof text === "string") {
-        return evidenceVerificationSchema.parse(JSON.parse(text));
+        try {
+          return evidenceVerificationSchema.parse(JSON.parse(text));
+        } catch (error) {
+          console.warn("Gemini verification returned an invalid schema", error);
+        }
       }
     }
   }

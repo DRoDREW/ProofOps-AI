@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ClipboardCheck, LayoutDashboard, ListFilter, ScanLine, ShieldCheck, Wrench } from "lucide-react";
 
 const navigation = [
@@ -13,8 +12,6 @@ const navigation = [
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-
   return (
     <div className="min-h-screen bg-[#F7F8FA]">
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">
@@ -29,14 +26,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav className="grid gap-1 px-3 py-4">
           {navigation.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium ${
-                  active ? "bg-[#EDF7F6] text-[#142B45]" : "text-slate-600 hover:bg-slate-50 hover:text-[#142B45]"
-                }`}
+                className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#142B45]"
               >
                 <item.icon className="h-4 w-4" />
                 {item.label}

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:scenarios": "node scripts/run-10-scenarios.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

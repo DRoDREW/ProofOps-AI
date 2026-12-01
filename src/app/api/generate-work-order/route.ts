@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canApproveWorkOrder, getAppSession } from "@/lib/auth/session";
+import { loadTechniciansAndGps } from "@/lib/database/ops-store";
+import { autoScheduleTechnician } from "@/lib/scheduling/auto-scheduler";
 
 const payloadSchema = z.object({
   incident_id: z.string().uuid(),
@@ -9,6 +11,7 @@ const payloadSchema = z.object({
   instructions: z.string().trim().min(10).max(3000),
   priority: z.enum(["low", "medium", "high", "critical"]),
   assigned_to: z.string().uuid().nullable().optional(),
+  auto_schedule: z.boolean().optional(),
   due_at: z.string().nullable().optional(),
   checklist: z
     .array(
@@ -45,13 +48,27 @@ export async function POST(request: NextRequest) {
 
     const { data: incident } = await admin
       .from("incidents")
-      .select("id")
+      .select("id, category, blind_spots, assets(location)")
       .eq("id", parsed.data.incident_id)
       .eq("organization_id", session.organizationId)
       .single();
 
     if (!incident) {
       return NextResponse.json({ error: "Incident not found" }, { status: 404 });
+    }
+
+    let autoSchedulePlan: ReturnType<typeof autoScheduleTechnician> | null = null;
+    if (parsed.data.auto_schedule) {
+      const { technicians } = await loadTechniciansAndGps(session.organizationId);
+      const asset = Array.isArray(incident.assets) ? incident.assets[0] : incident.assets;
+      const bsLocation = (incident.blind_spots as { known?: { location?: string } } | null)?.known
+        ?.location;
+      autoSchedulePlan = autoScheduleTechnician({
+        technicians,
+        category: incident.category ?? "General",
+        priority: parsed.data.priority,
+        location: asset?.location ?? bsLocation ?? "Facility",
+      });
     }
 
     const { data: workOrder, error } = await admin
@@ -64,7 +81,7 @@ export async function POST(request: NextRequest) {
         instructions: parsed.data.instructions,
         priority: parsed.data.priority,
         status: "assigned",
-        due_at: parsed.data.due_at ?? null,
+        due_at: parsed.data.due_at ?? autoSchedulePlan?.due_at ?? null,
       })
       .select("id")
       .single();
@@ -75,6 +92,21 @@ export async function POST(request: NextRequest) {
         { error: "Could not create work order (an order may already exist for this incident)" },
         { status: 409 },
       );
+    }
+
+    if (autoSchedulePlan?.recommended) {
+      try {
+        await admin
+          .from("work_orders")
+          .update({
+            assigned_technician_id: autoSchedulePlan.recommended.technician_id,
+            assignment_mode: "auto",
+            scheduled_start: autoSchedulePlan.scheduled_start,
+          })
+          .eq("id", workOrder.id);
+      } catch {
+        // Ignore if Phase 2 migration columns are not yet applied
+      }
     }
 
     const { error: checklistError } = await admin.from("checklist_items").insert(
@@ -109,7 +141,14 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json({ id: workOrder.id, demo: false }, { status: 201 });
+    return NextResponse.json(
+      {
+        id: workOrder.id,
+        demo: false,
+        auto_assigned: autoSchedulePlan?.recommended ?? null,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     console.error("POST /api/generate-work-order failed", error);
     return NextResponse.json({ error: "Unable to create work order" }, { status: 500 });

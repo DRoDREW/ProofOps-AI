@@ -74,6 +74,10 @@ ProofOps AI is an evidence-first facility operations MVP. The core workflow is:
 - `/verification` — Side-by-side before/after evidence, AI review, and supervisor approval
 - `/intelligence` — 30-day recurring problem detection and category/location charts
 - `/assets` — Asset registry and per-asset incident history
+- `/dispatch` — Automatic technician scheduling and GPS live tracking map
+- `/integrations` — WhatsApp Business, IoT sensor telemetry, ERP & CMMS connectors
+- `/evaluation` — 10-scenario measurable test suite (time saved marked unmeasured until human-timed trials)
+- `/settings` — Organization settings, verification thresholds, GPS geofence, and connector status
 - `/login` — Supabase Auth sign-in and quick demo role entry
 
 ## API endpoints
@@ -88,6 +92,14 @@ ProofOps AI is an evidence-first facility operations MVP. The core workflow is:
 - `GET /api/recurring-analysis`
 - `GET, POST /api/assets`
 - `GET, POST /api/auth/role`
+- `GET, PATCH /api/settings`
+- `GET, PATCH /api/integrations`
+- `GET, POST /api/integrations/whatsapp`
+- `GET, POST /api/integrations/iot`
+- `GET, POST /api/integrations/erp-cmms`
+- `POST /api/scheduling/auto-assign`
+- `GET, POST /api/tracking/gps`
+- `GET, POST, PATCH /api/evaluation`
 
 ## Validation
 

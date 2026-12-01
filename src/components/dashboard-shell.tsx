@@ -6,11 +6,15 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Boxes,
   ClipboardCheck,
+  FlaskConical,
   LayoutDashboard,
   ListFilter,
   LogIn,
+  MapPin,
   Menu,
+  PlugZap,
   ScanLine,
+  Settings,
   ShieldCheck,
   Wrench,
   X,
@@ -20,9 +24,13 @@ const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/incidents", label: "Incidents", icon: ListFilter },
   { href: "/work-orders", label: "Work Orders", icon: Wrench },
+  { href: "/dispatch", label: "Dispatch & GPS", icon: MapPin },
   { href: "/verification", label: "Verification", icon: ShieldCheck },
   { href: "/intelligence", label: "Intelligence", icon: ScanLine },
   { href: "/assets", label: "Assets", icon: Boxes },
+  { href: "/integrations", label: "Integrations", icon: PlugZap },
+  { href: "/evaluation", label: "10-Scenario Test", icon: FlaskConical },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 type SessionInfo = {

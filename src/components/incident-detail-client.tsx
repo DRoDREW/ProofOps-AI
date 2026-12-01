@@ -141,6 +141,7 @@ export function IncidentDetailClient({
     (incident?.urgency as "low" | "medium" | "high" | "critical") || "medium",
   );
   const [dueDays, setDueDays] = useState("1");
+  const [autoSchedule, setAutoSchedule] = useState(true);
   const [checklist, setChecklist] = useState<string[]>(recommended);
   const [newCheckItem, setNewCheckItem] = useState("");
   const [creatingWo, setCreatingWo] = useState(false);
@@ -209,6 +210,7 @@ export function IncidentDetailClient({
         title: woTitle,
         instructions: woInstructions,
         priority: woPriority,
+        auto_schedule: autoSchedule,
         due_at: dueDate.toISOString(),
         checklist: checklist
           .map((d) => d.trim())
@@ -498,6 +500,16 @@ export function IncidentDetailClient({
                     />
                   </label>
                 </div>
+
+                <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={autoSchedule}
+                    onChange={(e) => setAutoSchedule(e.target.checked)}
+                    className="accent-[#16A6A0]"
+                  />
+                  Auto-assign best available technician (skill match + GPS proximity + workload)
+                </label>
 
                 <div>
                   <p className="text-sm font-medium text-slate-700">SOP checklist items (evidence required)</p>

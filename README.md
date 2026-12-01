@@ -2,14 +2,16 @@
 
 ProofOps AI is an evidence-first facility operations MVP. The core workflow is:
 
-`Incident → AI Analysis → Blind Spot Detection → Work Order → Maintenance → Evidence → AI Verification → Supervisor Approval`
+`Incident → AI Analysis → Blind Spot Detection → Work Order → Maintenance → Evidence → AI Verification → Supervisor Approval → Operational Intelligence`
+
+**Tagline:** Every Task Needs Proof.
 
 ## Requirements
 
 - Node.js 20 or newer
 - npm
-- Supabase project
-- Gemini API key for live AI analysis
+- Supabase project (PostgreSQL + Storage + Auth)
+- Gemini API key for live multimodal AI analysis
 - Vercel account for deployment
 
 ## Local setup
@@ -37,7 +39,7 @@ ProofOps AI is an evidence-first facility operations MVP. The core workflow is:
 
    Never commit `.env.local` or real credentials.
 
-4. Apply the Supabase migration:
+4. Apply the Supabase migration and seed data:
 
    ```powershell
    npx supabase link --project-ref <project-ref>
@@ -45,7 +47,7 @@ ProofOps AI is an evidence-first facility operations MVP. The core workflow is:
    npx supabase db seed
    ```
 
-   The migration also creates the private `proofops-evidence` storage bucket.
+   The migration creates the core tables, Row Level Security policies, and the private `proofops-evidence` storage bucket.
 
 5. Start the application:
 
@@ -53,36 +55,48 @@ ProofOps AI is an evidence-first facility operations MVP. The core workflow is:
    npm run dev
    ```
 
-Open `http://localhost:3000`.
+   Open `http://localhost:3000`.
 
-## Demo mode
+## Demo & Authentication Mode
 
-Without Supabase and Gemini environment values, the application shows clearly labeled seeded/demo screens and deterministic AI fallback behavior. Live Supabase configuration requires authenticated users with a matching row in `profiles`.
+- **Authenticated mode:** Sign in at `/login` using a Supabase Auth account linked to a row in `profiles`.
+- **Demo Workspace mode:** Without an active Supabase Auth session, the app operates inside the seeded Demo Organization (`Demo Facility Operations`) using a server-side role cookie (`Supervisor`, `Technician`, or `Manager` selectable in the sidebar or `/login`).
+- Server-side role checks restrict work-order creation, asset creation, and final verification decisions (`verified` / `needs_rework`) to `supervisor` and `manager` roles. AI recommendations are never the final approval.
+- Without Supabase or Gemini keys, the app falls back to clearly labeled seeded demo data and deterministic analysis.
 
-The demo uses the AC-003 recurring incident scenario and does not make repair or safety claims.
+## Main routes
+
+- `/dashboard` — Operations KPIs, recent incidents, recurring alerts, and audit log
+- `/incidents` — Searchable and filterable incident list
+- `/incidents/new` — Incident reporting with photo upload and AI analysis
+- `/incidents/[id]` — Incident detail, blind-spot detection, and work-order generation
+- `/work-orders` — SOP checklist execution, notes, and completion photo submission
+- `/verification` — Side-by-side before/after evidence, AI review, and supervisor approval
+- `/intelligence` — 30-day recurring problem detection and category/location charts
+- `/assets` — Asset registry and per-asset incident history
+- `/login` — Supabase Auth sign-in and quick demo role entry
+
+## API endpoints
+
+- `POST /api/analyze-incident`
+- `GET, POST /api/incidents`
+- `GET, PATCH /api/incidents/[id]`
+- `POST /api/generate-work-order`
+- `PATCH /api/work-orders/[id]`
+- `POST /api/verify-evidence`
+- `POST /api/verifications/[id]/decision`
+- `GET /api/recurring-analysis`
+- `GET, POST /api/assets`
+- `GET, POST /api/auth/role`
 
 ## Validation
 
 ```powershell
 npm run lint
+npx tsc --noEmit
 npm run build
 ```
 
-## Main routes
-
-- `/dashboard`
-- `/incidents`
-- `/incidents/new`
-- `/work-orders`
-- `/verification`
-- `/intelligence`
-
-## Database
-
-The baseline migration is at `supabase/migrations/20261201000000_initial_schema.sql`. Demo records are at `supabase/seed.sql`.
-
-Server-side role checks restrict supervisor decisions to `supervisor` and `manager` profiles. AI recommendations are never the final approval.
-
 ## Deployment
 
-Deploy to Vercel, add the environment variable names from `.env.example`, and confirm the Supabase migration and storage bucket are applied to the target project.
+Deploy to Vercel, add the environment variable names from `.env.example`, and confirm `supabase/migrations/20261201000000_initial_schema.sql` and `supabase/seed.sql` are applied to the target Supabase project.
